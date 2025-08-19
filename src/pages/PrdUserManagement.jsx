@@ -1,0 +1,92 @@
+import { createResource, createSignal, createMemo } from "solid-js";
+import {
+  fetchPrdUserManagementData,
+  fetchPrdDashboardData,
+  submitUserManagementForm,
+} from "../api/api";
+import UserManagement from "../components/UserManagement";
+import Select from "../components/Select";
+import TextInput from "../components/TextInput";
+import Button from "../components/Button";
+
+export default function PrdUserManagement() {
+  const [users] = createResource(fetchPrdUserManagementData);
+  const [dashboardResource] = createResource(fetchPrdDashboardData);
+
+  // Form state
+  const [selectedDashboard, setSelectedDashboard] = createSignal("");
+  const [selectedAdGroup, setSelectedAdGroup] = createSignal("");
+  const [selectedStatus, setSelectedStatus] = createSignal("");
+
+  // Select options
+  const dashboardSelectOptions = createMemo(() => {
+    if (
+      dashboardResource.loading ||
+      dashboardResource.error ||
+      !dashboardResource()
+    )
+      return [];
+    return dashboardResource().map((item) => ({
+      id: item.dashboard_id,
+      label: item.dashboard_name,
+    }));
+  });
+
+  const selectOptions2 = [
+    { code: "CAN_READ", name: "CAN_READ" },
+    { code: "CAN_RUN", name: "CAN_RUN" },
+    { code: "CAN_EDIT", name: "CAN_EDIT" },
+    { code: "CAN_MANAGE", name: "CAN_MANAGE" },
+    { code: "remove", name: "remove" },
+  ];
+
+  // Submit handler
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    await submitUserManagementForm({
+      dashboard: selectedDashboard(),
+      adGroup: selectedAdGroup(),
+      status: selectedStatus(),
+    });
+  };
+
+  return (
+    <div class="container mx-auto p-4">
+      <h1 class="text-2xl font-bold mb-4">PRD User Management</h1>
+      <form
+        class="flex gap-4 items-center mb-8 p-4 bg-white rounded-lg shadow border border-gray-200"
+        onSubmit={handleSubmit}
+        autocomplete="off"
+      >
+        <Select
+          data={dashboardSelectOptions()}
+          compareKey="id"
+          displayKey="label"
+          value={selectedDashboard()}
+          onChange={setSelectedDashboard}
+          placeholder="Select Dashboard"
+        />
+        <TextInput
+          value={selectedAdGroup()}
+          onChange={setSelectedAdGroup}
+          placeholder="Ad Group"
+        />
+        <Select
+          data={selectOptions2}
+          compareKey="code"
+          displayKey="name"
+          value={selectedStatus()}
+          onChange={setSelectedStatus}
+          placeholder="Select.."
+        />
+        <Button
+          type="submit"
+          class="!w-100 !bg-blue-500 text-white focus:bg-blue-600"
+        >
+          Add Entity
+        </Button>
+      </form>
+      <UserManagement data={users} />
+    </div>
+  );
+}
