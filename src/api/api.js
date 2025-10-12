@@ -92,3 +92,25 @@ export const submitUserManagementForm = async (formData) => {
     throw error;
   }
 };
+
+export const checkIsAdmin = async () => {
+  try {
+    console.log("Checking admin status...");
+    // Simulate 2 second network delay
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+
+    // 10% chance of error for testing error state
+    if (Math.random() < 0.1) {
+      throw new Error("Failed to check admin status");
+    }
+
+    // Random 50/50 chance for admin status
+    const isAdmin = Math.random() < 0.5;
+    console.log("Admin status:", isAdmin);
+
+    return { isAdmin };
+  } catch (error) {
+    console.error("Error checking admin status:", error);
+    throw error;
+  }
+};

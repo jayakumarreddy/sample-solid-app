@@ -1,4 +1,4 @@
-import { createResource, createSignal, createMemo } from "solid-js";
+import { createResource, createSignal, createMemo, Show } from "solid-js";
 import {
   fetchCrtUserManagementData,
   fetchCrtDashboardData,
@@ -8,10 +8,12 @@ import UserManagement from "../components/UserManagement";
 import Select from "../components/Select";
 import TextInput from "../components/TextInput";
 import Button from "../components/Button";
+import { useAdmin } from "../context/AdminContext";
 
 export default function CrtUserManagement() {
   const [users] = createResource(fetchCrtUserManagementData);
   const [dashboardResource] = createResource(fetchCrtDashboardData);
+  const { isAdmin } = useAdmin();
 
   // Form state
   const [selectedDashboard, setSelectedDashboard] = createSignal("");
@@ -62,6 +64,12 @@ export default function CrtUserManagement() {
           data={dashboardSelectOptions()}
           compareKey="id"
           displayKey="label"
+          customOptionRenderer={(item) => (
+            <div class="flex flex-col gap-1">
+              <span>{item.label}</span>
+              <span class="text-xs text-gray-500">{item.id}</span>
+            </div>
+          )}
           value={selectedDashboard()}
           onChange={setSelectedDashboard}
           placeholder="Select Dashboard"
@@ -86,11 +94,18 @@ export default function CrtUserManagement() {
           Add Entity
         </Button>
       </form>
-      <div class="flex justify-end mb-5">
-        <Button type="button" class="!w-60 !bg-gray-600 text-white align-right">
-          Run Databricks Job
-        </Button>
-      </div>
+
+      {/* Admin-only section */}
+      <Show when={isAdmin()}>
+        <div class="flex justify-end mb-5">
+          <Button
+            type="button"
+            class="!w-60 !bg-gray-600 text-white align-right"
+          >
+            Run Databricks Job
+          </Button>
+        </div>
+      </Show>
       <UserManagement data={users} />
     </div>
   );

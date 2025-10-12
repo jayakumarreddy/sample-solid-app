@@ -5,6 +5,14 @@ const Select = (props) => {
   // data: Array<Object> | Array<string>
   // compareKey?: string - key to use for comparison in object array
   // displayKey?: string - key to display in select options for object array
+  // customOptionRenderer?: (item: any) => JSX.Element - custom JSX renderer for options
+  //   Example: customOptionRenderer={(item) => (
+  //     <div class="flex items-center gap-2">
+  //       <span class="w-3 h-3 rounded-full bg-green-500"></span>
+  //       <span>{item.name}</span>
+  //       <span class="text-xs text-gray-500">({item.count})</span>
+  //     </div>
+  //   )}
   // placeholder?: string - placeholder text
   // value: string - selected value
   // onChange: (value: string) => void - change handler
@@ -41,9 +49,14 @@ const Select = (props) => {
         const selectedItem = props.data.find(
           (item) => item[props.compareKey] === props.value
         );
-        return selectedItem
-          ? selectedItem[props.displayKey]
-          : props.placeholder || "Select an option";
+        if (selectedItem) {
+          // If customOptionRenderer is provided, use it for rendering
+          if (props.customOptionRenderer) {
+            return props.customOptionRenderer(selectedItem);
+          }
+          return selectedItem[props.displayKey];
+        }
+        return props.placeholder || "Select an option";
       } else {
         return props.value;
       }
@@ -66,7 +79,7 @@ const Select = (props) => {
           ${props.class || ""}`}
         disabled={props.disabled}
       >
-        <span class="block truncate text-sm">{getDisplayValue()}</span>
+        <div class="block truncate text-sm">{getDisplayValue()}</div>
         <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
           <svg
             class={`h-5 w-5 text-gray-400 transition-transform duration-200 
@@ -115,7 +128,9 @@ const Select = (props) => {
                       setIsOpen(false);
                     }}
                   >
-                    {display}
+                    {props.customOptionRenderer
+                      ? props.customOptionRenderer(item)
+                      : display}
                   </div>
                 );
               }}
@@ -135,13 +150,13 @@ const Select = (props) => {
       >
         <option value="">{props.placeholder || "Select an option"}</option>
         <For each={props.data}>
-          {(item) => (
-            <option
-              value={typeof item === "object" ? item[props.compareKey] : item}
-            >
-              {typeof item === "object" ? item[props.displayKey] : item}
-            </option>
-          )}
+          {(item) => {
+            const value =
+              typeof item === "object" ? item[props.compareKey] : item;
+            const display =
+              typeof item === "object" ? item[props.displayKey] : item;
+            return <option value={value}>{display}</option>;
+          }}
         </For>
       </select>
     </div>
